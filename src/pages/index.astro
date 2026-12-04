@@ -7,10 +7,14 @@ const s = d.site_settings[0] || {};
 const st = d.stats[0] || {};
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const assetUrl = (p) => (/^https?:\/\//.test(p) ? p : `${base}/${p}`);   // uploaded photos are full web addresses; older ones are file paths
-const featuredAch = d.achievements.filter((a) => a.is_featured);
+// Awards: show the ones marked featured; if none are marked yet, show the first six so the section is never blank.
+const featured = d.achievements.filter((a) => a.is_featured);
+const awards = (featured.length ? featured : d.achievements).slice(0, 6);
 const featuredPubs = d.publications.filter((p) => p.is_featured).slice(0, 5);
+const pubLink = (p) => (p.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/` : p.link || null);
 const nums = [[st.officers_mentored, 'Officers mentored'], [st.ongoing_projects, 'Ongoing projects'], [st.states_collaborated, 'States collaborated with'], [st.publications, 'Publications']];
 const count = (slug) => d.projects.filter((p) => (p.research_areas || []).includes(slug)).length;
+const areas = d.research_areas.filter((r) => count(r.slug) > 0);   // hide areas with no projects
 ---
 <Base>
   <section class="hero"><div class="wrap">
@@ -18,7 +22,7 @@ const count = (slug) => d.projects.filter((p) => (p.research_areas || []).includ
       {s.greeting && <p class="hi">{s.greeting}</p>}
       <h1>{s.name}</h1>
       {s.subline && <p class="sub">{s.subline}</p>}
-      <ul class="chips">{(s.focus_areas || []).map((f) => <li>{f}</li>)}</ul>
+      {(s.focus_areas || []).length > 0 && <p class="sub focus">{s.focus_areas.join(' | ')}</p>}
       <a class="btn" href={`${base}/collaborate/`}>Collaborate with me</a>
     </div>
     <div class="portrait">{s.portrait_path ? <img src={assetUrl(s.portrait_path)} alt={s.name} /> : <span>Portrait</span>}</div>
@@ -36,22 +40,25 @@ const count = (slug) => d.projects.filter((p) => (p.research_areas || []).includ
     <div class="grid">{d.teams.map((t) => <a class="card" style="text-decoration:none" href={`${base}/teams/${t.slug}/`}><div class="meta">{plural(t.current_members, 'member')} · {plural(t.ongoing_projects, 'ongoing project')}</div><h3>{t.name}</h3><p>{t.tagline}</p></a>)}</div><p style="margin-top:20px"><a href={`${base}/teams/`}>Meet the teams →</a></p>
   </div></section>
 
-  <section><div class="wrap"><h2><small>Research areas</small>Where I work</h2>
-    <div class="grid">{d.research_areas.map((r) => <a class="card" style="text-decoration:none" href={`${base}/projects/#${r.slug}`}><h3>{r.name}</h3><p>{count(r.slug)} {count(r.slug) === 1 ? "project" : "projects"}</p></a>)}</div>
-  </div></section>
+  {areas.length > 0 && <section><div class="wrap"><h2><small>Research areas</small>Where I work</h2>
+    <div class="grid">{areas.map((r) => <a class="card" style="text-decoration:none" href={`${base}/projects/#${r.slug}`}><h3>{r.name}</h3><p>{count(r.slug)} {count(r.slug) === 1 ? "project" : "projects"}</p></a>)}</div>
+  </div></section>}
 
-  <section class="alt"><div class="wrap two">
-    <div><h2><small>Achievements and recognition</small>Awards, fellowships and policy work</h2>
-      {featuredAch.map((a) => <div class="award"><b>{a.title}</b><span>{[a.awarding_body, a.year].filter(Boolean).join(' · ')}</span></div>)}</div>
-    <div><h2><small>Selected publications</small>Recent papers</h2>
-      {featuredPubs.map((p) => <div class="pub">{p.citation}</div>)}
-      <a href={`${base}/publications/`}>All publications →</a></div>
-  </div></section>
+  {awards.length > 0 && <section class="alt"><div class="wrap"><h2><small>Achievements and recognition</small>Awards, fellowships and policy work</h2>
+    <div class="awards">{awards.map((a) => <div class="acard">{a.year && <span class="yr">{a.year}</span>}<b>{a.title}</b>{[a.category, a.awarding_body].filter(Boolean).length > 0 && <span class="by">{[a.category, a.awarding_body].filter(Boolean).join(' · ')}</span>}</div>)}</div>
+    <p style="margin-top:20px"><a href={`${base}/recognitions/`}>All recognitions →</a></p>
+  </div></section>}
 
-  {d.resources.length > 0 && <section><div class="wrap"><h2><small>Open resources</small>Free to use</h2>
+  {featuredPubs.length > 0 && <section><div class="wrap"><h2><small>Selected publications</small>Recent papers</h2>
+    <div class="pubs">{featuredPubs.map((p) => <article class="pubrow"><span class="yr">{p.year}</span><div class="cite"><div>{p.citation}</div>
+      {(pubLink(p) || p.doi) && <div>{pubLink(p) && <a class="pill" href={pubLink(p)}>{p.pmid ? 'PubMed' : 'Link'}</a>}{p.doi && <a class="pill" href={`https://doi.org/${p.doi}`}>DOI</a>}</div>}</div></article>)}</div>
+    <p style="margin-top:20px"><a href={`${base}/publications/`}>All publications →</a></p>
+  </div></section>}
+
+  {d.resources.length > 0 && <section class="alt"><div class="wrap"><h2><small>Open resources</small>Free to use</h2>
     <div class="grid">{d.resources.map((r) => <a class="card" style="text-decoration:none" href={r.url || (r.doi ? `https://doi.org/${r.doi}` : '#')}><div class="meta">{r.type}</div><h3>{r.title}</h3><p>{r.description}</p></a>)}</div>
   </div></section>}
 
-  {d.partners.length > 0 && <section class="alt"><div class="wrap"><h2><small>Partners</small>Working with</h2>
+  {d.partners.length > 0 && <section><div class="wrap"><h2><small>Partners</small>Working with</h2>
     <div class="grid">{d.partners.map((p) => <a href={p.url}><img src={`${base}/${p.logo_path}`} alt={p.name} height="56" /></a>)}</div></div></section>}
 </Base>
