@@ -6,6 +6,7 @@ const d = await getData();
 const s = d.site_settings[0] || {};
 const st = d.stats[0] || {};
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const assetUrl = (p) => (/^https?:\/\//.test(p) ? p : `${base}/${p}`);   // uploaded photos are full web addresses; older ones are file paths
 const featuredAch = d.achievements.filter((a) => a.is_featured);
 const featuredPubs = d.publications.filter((p) => p.is_featured).slice(0, 5);
 const nums = [[st.officers_mentored, 'Officers mentored'], [st.ongoing_projects, 'Ongoing projects'], [st.states_collaborated, 'States collaborated with'], [st.publications, 'Publications']];
@@ -20,7 +21,7 @@ const count = (slug) => d.projects.filter((p) => (p.research_areas || []).includ
       <ul class="chips">{(s.focus_areas || []).map((f) => <li>{f}</li>)}</ul>
       <a class="btn" href={`${base}/collaborate/`}>Collaborate with me</a>
     </div>
-    <div class="portrait">{s.portrait_path ? <img src={`${base}/${s.portrait_path}`} alt={s.name} /> : <span>Portrait</span>}</div>
+    <div class="portrait">{s.portrait_path ? <img src={assetUrl(s.portrait_path)} alt={s.name} /> : <span>Portrait</span>}</div>
   </div></section>
 
   <div class="stats"><div class="wrap">{nums.map(([n, l]) => <div><b>{n ?? 0}</b><span>{l}</span></div>)}</div></div>

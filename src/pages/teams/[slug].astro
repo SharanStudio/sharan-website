@@ -9,6 +9,7 @@ export async function getStaticPaths() {
 const { team } = Astro.props;
 const d = await getData();
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const assetUrl = (p) => (/^https?:\/\//.test(p) ? p : `${base}/${p}`);   // uploaded photos are full web addresses; older ones are file paths
 const v = teamView(d, team);
 const ongoing = v.projects.filter((p) => p.ongoing);
 const yr = (x) => (x ? x.slice(0, 4) : '');
@@ -23,7 +24,7 @@ const yr = (x) => (x ? x.slice(0, 4) : '');
   <section><div class="wrap"><h2><small>People</small>Members</h2>
     <div class="people">{v.current.map((m) => <article class="person">
       <a class="pwho" href={`${base}/people/${m.slug}/`}>
-        <div class="av lg">{m.photo_path ? <img src={`${base}/${m.photo_path}`} alt="" /> : initials(m.full_name)}</div>
+        <div class="av lg">{m.photo_path ? <img src={assetUrl(m.photo_path)} alt="" /> : initials(m.full_name)}</div>
         <h3>{m.full_name}</h3>
       </a>
       {m.designation && <p class="desig">{m.designation}</p>}
