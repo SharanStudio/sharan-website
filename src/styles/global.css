@@ -13,15 +13,18 @@ section{padding:64px 0}
 .nav .brand{color:#fff;font:italic 600 1.2rem var(--serif);text-decoration:none}
 .nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
 .nav li a{color:#e8e3d6;text-decoration:none;font-size:.95rem} .nav li a:hover,.nav li a[aria-current]{color:#fff;border-bottom:2px solid var(--rust)}
-.hero{background:var(--navy);color:#fff;padding:72px 0 80px}
-.hero .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
+.hero{background:var(--navy);color:#fff;padding:72px 0 0}
+.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.hero .wrap>div:first-child{padding-bottom:80px}
 .hero .hi{font:italic 1.3rem var(--serif);color:#e9b9a5;margin:0}
 .hero h1{font-size:clamp(2.6rem,6vw,4.4rem);color:#fff;margin:.1em 0 .25em}
 .hero p.sub{font-size:1.15rem;color:#d9dbe6;max-width:34em}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;padding:0;list-style:none}
 .chips li{border:1px solid #5a6a99;border-radius:999px;padding:6px 14px;font-size:.9rem;color:#e8ecfa}
-.portrait{aspect-ratio:4/5;border-radius:200px 200px 16px 16px;background:linear-gradient(160deg,#2b3d73,#0f1830);display:grid;place-items:center;color:#8fa0d4;font:italic 1rem var(--serif);overflow:hidden;max-width:360px;justify-self:center;width:100%}
-.portrait img{width:100%;height:100%;object-fit:cover}
+.portrait{position:relative;align-self:end;justify-self:center;width:100%;max-width:560px;display:grid;place-items:end center;color:#8fa0d4;font:italic 1rem var(--serif);min-height:240px}
+/* Thin peach outline behind the cut-out: a slanted frame, shorter than the picture so the head and arms break out of it. Drawn as SVG so the line stays 3px at any size. */
+.portrait::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23e9b9a5' stroke-width='3' vector-effect='non-scaling-stroke' stroke-linejoin='round'%3E%3Cpolygon vector-effect='non-scaling-stroke' points='32,17 84.5,17 73.2,72 20.5,72'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
+.portrait img{position:relative;display:block;width:100%;height:auto}
 .stats{background:var(--paper);border-block:1px solid var(--line);padding:34px 0}
 .stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center}
 .stats b{display:block;font:600 clamp(2rem,4vw,3rem)/1 var(--serif);color:var(--rust)} .stats span{color:var(--mute);font-size:.92rem}
@@ -41,7 +44,7 @@ section{padding:64px 0}
 .banner{background:#fff3cd;color:#664d03;text-align:center;padding:6px 12px;font-size:.85rem}
 
 .contact a{display:block;padding:14px 0;border-bottom:1px solid var(--line);font-size:1.1rem}
-@media(max-width:760px){.hero .wrap,.two{grid-template-columns:1fr}.stats .wrap{grid-template-columns:repeat(2,1fr)}.nav ul{gap:14px}.nav .wrap{padding-block:8px}section{padding:44px 0}.portrait{max-width:240px;order:-1}}
+@media(max-width:760px){.hero .wrap,.two{grid-template-columns:1fr}.stats .wrap{grid-template-columns:repeat(2,1fr)}.nav ul{gap:14px}.nav .wrap{padding-block:8px}section{padding:44px 0}.portrait{max-width:320px;order:-1;margin-bottom:8px}.hero .wrap>div:first-child{padding-bottom:56px}}
 body{display:flex;flex-direction:column;min-height:100vh} footer{margin-top:auto}
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px;padding:0;list-style:none}
 .filters button{font:inherit;font-size:.9rem;cursor:pointer;border:1px solid var(--line);background:var(--paper);color:var(--navy);padding:7px 16px;border-radius:999px}
